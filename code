@@ -1,0 +1,290 @@
+
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <string>
+#include <iomanip>
+using namespace std;
+
+struct User {
+    int id, age;
+    string name;
+    float weight, height, bmi;
+    int streak, medals;
+};
+
+vector<User> users;
+
+// Calculate BMI
+float calculateBMI(float weight, float height) {
+    float h = height / 100.0;
+    return weight / (h * h);
+}
+
+// Display BMI category
+string bmiCategory(float bmi) {
+    if (bmi < 18.5)
+        return "Underweight";
+    else if (bmi < 25)
+        return "Normal";
+    else if (bmi < 30)
+        return "Overweight";
+    else
+        return "Obese";
+}
+
+// Save user information
+void saveData() {
+    ofstream file("users.txt");
+
+    for (auto u : users) {
+        file << u.id << " "
+             << u.name << " "
+             << u.age << " "
+             << u.weight << " "
+             << u.height << " "
+             << u.bmi << " "
+             << u.streak << " "
+             << u.medals << endl;
+    }
+
+    file.close();
+}
+
+// Load saved users
+void loadData() {
+    ifstream file("users.txt");
+    User u;
+
+    while (file >> u.id >> u.name
+           >> u.age >> u.weight
+           >> u.height >> u.bmi
+           >> u.streak >> u.medals) {
+        users.push_back(u);
+    }
+
+    file.close();
+}
+
+// Add new user
+void addUser() {
+    User u;
+
+    cout << "\nEnter User ID: ";
+    cin >> u.id;
+
+    cout << "Enter Name (no spaces): ";
+    cin >> u.name;
+
+    cout << "Enter Age: ";
+    cin >> u.age;
+
+    cout << "Enter Weight (kg): ";
+    cin >> u.weight;
+
+    cout << "Enter Height (cm): ";
+    cin >> u.height;
+
+    if (u.age <= 0 || u.weight <= 0 || u.height <= 0) {
+        cout << "Invalid information!\n";
+        return;
+    }
+
+    u.bmi = calculateBMI(u.weight, u.height);
+    u.streak = 0;
+    u.medals = 0;
+
+    users.push_back(u);
+    saveData();
+
+    cout << "\nUser added successfully!\n";
+}
+
+// Display all users
+void viewUsers() {
+    if (users.empty()) {
+        cout << "\nNo users found!\n";
+        return;
+    }
+
+    cout << "\n------ USER DETAILS ------\n";
+
+    for (auto u : users) {
+        cout << "\nID: " << u.id;
+        cout << "\nName: " << u.name;
+        cout << "\nAge: " << u.age;
+        cout << "\nBMI: " << fixed
+             << setprecision(2) << u.bmi;
+        cout << "\nBMI Category: "
+             << bmiCategory(u.bmi);
+        cout << "\nStreak: " << u.streak;
+        cout << "\nMedals: " << u.medals;
+        cout << "\n-------------------------\n";
+    }
+}
+
+// Daily check-in
+void checkIn() {
+    int id;
+    cout << "\nEnter User ID: ";
+    cin >> id;
+
+    for (auto &u : users) {
+        if (u.id == id) {
+            u.streak++;
+            if (u.streak % 7 == 0)
+                u.medals++;
+
+            saveData();
+
+            cout << "\nDaily check-in completed!";
+            cout << "\nCurrent streak: " << u.streak;
+            cout << "\nMedals earned: " << u.medals << endl;
+            return;
+        }
+    }
+
+    cout << "\nUser not found!\n";
+}
+
+// Wellness plans
+void wellnessPlans() {
+    cout << "\n====== WELLNESS PLANS ======\n";
+
+    cout << "\n1. Healthy Food Habits";
+    cout << "\n   Eat varied, balanced meals.";
+    cout << "\n   Include fruits and vegetables.";
+
+    cout << "\n\n2. Physical Activities";
+    cout << "\n   Walking";
+    cout << "\n   Gentle stretching";
+    cout << "\n   Cycling or dancing";
+
+    cout << "\n\n3. Mental Wellness";
+    cout << "\n   Practice mindfulness.";
+    cout << "\n   Take regular breaks.";
+
+    cout << "\n\n4. Sleep Routine";
+    cout << "\n   Maintain a relaxing bedtime routine.";
+
+    cout << "\n\n============================\n";
+}
+
+// Dr. FitBot
+void fitBot() {
+    int choice;
+
+    cout << "\n====== DR. FITBOT ======\n";
+    cout << "1. Food and Nutrition\n";
+    cout << "2. Physical Activity\n";
+    cout << "3. Mental Wellness\n";
+    cout << "4. Sleep\n";
+
+    cout << "\nSelect topic: ";
+    cin >> choice;
+
+    switch (choice) {
+        case 1:
+            cout << "\nEat regular, varied and "
+                 << "satisfying meals.\n";
+            break;
+
+        case 2:
+            cout << "\nChoose comfortable activities "
+                 << "like walking or stretching.\n";
+            break;
+
+        case 3:
+            cout << "\nTake breaks and talk to "
+                 << "someone you trust.\n";
+            break;
+
+        case 4:
+            cout << "\nFollow a relaxing bedtime routine.\n";
+            break;
+
+        default:
+            cout << "\nInvalid choice!\n";
+    }
+}
+
+// Delete user
+void deleteUser() {
+    int id;
+    cout << "\nEnter User ID to delete: ";
+    cin >> id;
+
+    for (int i = 0; i < users.size(); i++) {
+        if (users[i].id == id) {
+            users.erase(users.begin() + i);
+            saveData();
+            cout << "\nUser deleted successfully!\n";
+            return;
+        }
+    }
+
+    cout << "\nUser not found!\n";
+}
+
+// Main function
+int main() {
+
+    loadData();
+
+    int choice;
+
+    do {
+        cout << "\n================================";
+        cout << "\n       FITLIFE HEALTH HUB";
+        cout << "\n================================";
+
+        cout << "\n1. Add New User";
+        cout << "\n2. View All Users";
+        cout << "\n3. Daily Check-In";
+        cout << "\n4. Wellness Plans";
+        cout << "\n5. Dr. FitBot";
+        cout << "\n6. Delete User";
+        cout << "\n0. Exit";
+
+        cout << "\n\nEnter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+
+            case 1:
+                addUser();
+                break;
+
+            case 2:
+                viewUsers();
+                break;
+
+            case 3:
+                checkIn();
+                break;
+
+            case 4:
+                wellnessPlans();
+                break;
+
+            case 5:
+                fitBot();
+                break;
+
+            case 6:
+                deleteUser();
+                break;
+
+            case 0:
+                saveData();
+                cout << "\nThank you for using FitLife!\n";
+                break;
+
+            default:
+                cout << "\nInvalid choice! Try again.\n";
+        }
+
+    } while (choice != 0);
+
+    return 0;
+}
